@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { QUADRANTS, describeAxis, parseScore, quadrantFor, type Score } from "@/lib/scoring";
-import { SITE_NAME } from "@/lib/site";
+import { QUADRANTS, parseScore, quadrantFor, type Score } from "@/lib/scoring";
+import { SITE_ORIGIN } from "@/lib/site";
 import { clientId, rateLimit } from "@/lib/store";
 
 const fontsDir = join(process.cwd(), "app/fonts");
@@ -57,11 +57,11 @@ export async function GET(req: Request) {
   const limit = await rateLimit("og", clientId(req));
   if (!limit.success) return new Response("rate limited", { status: 429, headers: { "Retry-After": "60" } });
 
-  const [serif, sans, sansBold] = await fonts;
+  const [serifFont, sansFont, sansBoldFont] = await fonts;
   const q = quadrantFor(score);
   const width = story ? 1080 : 1200;
   const height = story ? 1350 : 630;
-  const compass = story ? 720 : 420;
+  const compass = story ? 640 : 420;
 
   const axisLabel = (text: string) => (
     <div style={{ fontFamily: "Sans", fontWeight: 600, fontSize: story ? 28 : 22, color: INK }}>{text}</div>
@@ -79,14 +79,15 @@ export async function GET(req: Request) {
     </div>
   );
 
+  const host = new URL(SITE_ORIGIN).host;
+  const sans = (size: number, weight = 400) => ({ fontFamily: "Sans", fontWeight: weight, fontSize: size, color: INK });
+
   const textBlock = (
-    <div style={{ display: "flex", flexDirection: "column", gap: story ? 18 : 14, maxWidth: story ? 900 : 520, flexShrink: 1 }}>
-      <div style={{ fontFamily: "Sans", fontWeight: 600, fontSize: story ? 34 : 28, color: INK }}>{SITE_NAME}</div>
-      <div style={{ fontFamily: "Serif", fontSize: story ? 104 : 76, lineHeight: 1, color: INK }}>{q.name}</div>
-      <div style={{ display: "flex", flexDirection: "column", fontFamily: "Sans", fontSize: story ? 32 : 26, color: INK }}>
-        <div>{describeAxis(score.x, "anti-AI", "pro-AI")}</div>
-        <div>{describeAxis(score.y, "bottom-up", "top-down")}</div>
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: story ? 18 : 14, maxWidth: story ? 920 : 540, flexShrink: 1 }}>
+      <div style={sans(story ? 34 : 26, 600)}>My stance on AI</div>
+      <div style={{ fontFamily: "Serif", fontSize: story ? 110 : 76, lineHeight: 1, color: INK }}>{q.name}</div>
+      <div style={{ ...sans(story ? 38 : 28), lineHeight: 1.25 }}>{q.tagline}</div>
+      {!story && <div style={{ ...sans(24, 600), marginTop: 26 }}>{`Where do you stand? ${host}`}</div>}
     </div>
   );
 
@@ -100,22 +101,23 @@ export async function GET(req: Request) {
           flexDirection: story ? "column" : "row",
           alignItems: "center",
           justifyContent: story ? "center" : "space-between",
-          gap: story ? 64 : 40,
+          gap: story ? 56 : 40,
           padding: story ? 80 : 60,
           background: PAPER,
         }}
       >
         {textBlock}
         {compassBlock}
+        {story && <div style={sans(32, 600)}>{`Where do you stand? ${host}`}</div>}
       </div>
     ),
     {
       width,
       height,
       fonts: [
-        { name: "Serif", data: serif, weight: 400, style: "normal" },
-        { name: "Sans", data: sans, weight: 400, style: "normal" },
-        { name: "Sans", data: sansBold, weight: 600, style: "normal" },
+        { name: "Serif", data: serifFont, weight: 400, style: "normal" },
+        { name: "Sans", data: sansFont, weight: 400, style: "normal" },
+        { name: "Sans", data: sansBoldFont, weight: 600, style: "normal" },
       ],
       headers: { "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable" },
     },

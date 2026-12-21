@@ -8,6 +8,7 @@ export type Quadrant = {
   id: QuadrantId;
   name: string;
   color: string;
+  tagline: string;
   summary: string;
 };
 
@@ -16,6 +17,7 @@ export const QUADRANTS: Record<QuadrantId, Quadrant> = {
     id: "regulator",
     name: "Regulator",
     color: "#3d5a80",
+    tagline: "AI needs rules before it needs speed.",
     summary:
       "You think AI is doing more harm than good, and that governments need to step in. Pauses, licenses, treaties and real penalties are how you would rein it in.",
   },
@@ -23,6 +25,7 @@ export const QUADRANTS: Record<QuadrantId, Quadrant> = {
     id: "builder",
     name: "State Builder",
     color: "#b8841c",
+    tagline: "AI is too important to leave to companies.",
     summary:
       "You think AI is a huge opportunity that is too important to leave to private companies. You would have governments fund it, steer it and make sure your country leads.",
   },
@@ -30,6 +33,7 @@ export const QUADRANTS: Record<QuadrantId, Quadrant> = {
     id: "refuser",
     name: "Refuser",
     color: "#b0502c",
+    tagline: "I'm opting out, and I don't need a law to do it.",
     summary:
       "You are skeptical of AI and don't trust governments to fix it either. You would push back directly: boycotts, union contracts, creators opting out, and simply not using it.",
   },
@@ -37,6 +41,7 @@ export const QUADRANTS: Record<QuadrantId, Quadrant> = {
     id: "accelerationist",
     name: "Open Accelerationist",
     color: "#3b7a4c",
+    tagline: "Build it in the open and let anyone use it.",
     summary:
       "You think AI is good for people and that the best results come from letting anyone build with it. Open models, few gatekeepers, and a market that sorts out what works.",
   },
@@ -44,6 +49,7 @@ export const QUADRANTS: Record<QuadrantId, Quadrant> = {
     id: "centrist",
     name: "Centrist",
     color: "#000000",
+    tagline: "Real upsides, real risks, no easy answers.",
     summary:
       "You don't lean hard in any direction. You see real upsides and real risks, and you are not sold on governments or markets having all the answers.",
   },

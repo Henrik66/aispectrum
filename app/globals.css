@@ -389,8 +389,16 @@ button {
   border: 2px solid var(--ink);
 }
 
-.result-summary {
+.result-tagline {
   margin-top: 22px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 30ch;
+}
+
+.result-summary {
+  margin-top: 12px;
   font-size: 21px;
   max-width: 34ch;
 }
