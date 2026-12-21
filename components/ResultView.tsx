@@ -1,0 +1,175 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Compass from "./Compass";
+import { MINE_KEY } from "./Quiz";
+import { GRID, QUADRANTS, describeAxis, quadrantFor, type QuadrantId, type Score } from "@/lib/scoring";
+import { BASE_PATH, SITE_NAME, api } from "@/lib/site";
+
+type Stats = { available: true; total: number; cells: number[] } | { available: false };
+
+function Meter({ value, neg, pos, label }: { value: number; neg: string; pos: string; label: string }) {
+  return (
+    <div>
+      <div className="meter-head">
+        <span>{label}</span>
+        <span>{describeAxis(value, neg, pos)}</span>
+      </div>
+      <div className="meter-track">
+        <div className="meter-mark" style={{ left: `${(value + 100) / 2}%`, background: "var(--paper)" }} />
+      </div>
+      <div className="meter-ends">
+        <span>{neg}</span>
+        <span>{pos}</span>
+      </div>
+    </div>
+  );
+}
+
+function shareOf(cells: number[]) {
+  const counts: Record<QuadrantId, number> = { regulator: 0, builder: 0, refuser: 0, accelerationist: 0, centrist: 0 };
+  const step = 200 / GRID;
+  cells.forEach((n, i) => {
+    if (!n) return;
+    const x = -100 + ((i % GRID) + 0.5) * step;
+    const y = 100 - (Math.floor(i / GRID) + 0.5) * step;
+    counts[quadrantFor({ x, y }).id] += n;
+  });
+  return counts;
+}
+
+export default function ResultView({ score }: { score: Score }) {
+  const q = quadrantFor(score);
+  const [mine, setMine] = useState<boolean | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [status, setStatus] = useState("");
+  const [sharing, setSharing] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
+    setMine(sessionStorage.getItem(MINE_KEY) === `${score.x},${score.y}`);
+  }, [score.x, score.y]);
+
+  useEffect(() => {
+    let live = true;
+    // Give the anonymous submit a moment to land before reading the (CDN-cached) totals.
+    const t = window.setTimeout(() => {
+      fetch(api("/api/stats"))
+        .then((r) => (r.ok ? r.json() : { available: false }))
+        .then((s: Stats) => live && setStats(s))
+        .catch(() => live && setStats({ available: false }));
+    }, 400);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  const pageUrl = () => `${window.location.origin}${BASE_PATH}/result?x=${score.x}&y=${score.y}`;
+
+  async function shareImage() {
+    setSharing(true);
+    setStatus("");
+    try {
+      const res = await fetch(api(`/api/og?x=${score.x}&y=${score.y}&format=story`));
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const file = new File([blob], `${q.id}.png`, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `${SITE_NAME}: ${q.name}`, url: pageUrl() });
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${SITE_NAME.toLowerCase().replace(/\s+/g, "-")}-${q.id}.png`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setStatus("Image downloaded.");
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setStatus("Could not make the image. Try again in a minute.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(pageUrl());
+      setStatus("Link copied.");
+    } catch {
+      setStatus(pageUrl());
+    }
+  }
+
+  const shares = stats?.available ? shareOf(stats.cells) : null;
+  const total = stats?.available ? stats.total : 0;
+
+  return (
+    <div className="wrap">
+      <section className="result">
+        <div>
+          <p className="result-kicker">{mine === false ? "This result" : "Your result"}</p>
+          <h1>
+            <span className="swatch" style={{ background: q.color }} aria-hidden />
+            {q.name}
+          </h1>
+          <p className="result-summary">{q.summary}</p>
+          <div className="meters">
+            <Meter label="On AI itself" value={score.x} neg="Anti-AI" pos="Pro-AI" />
+            <Meter label="On who decides" value={score.y} neg="Bottom-up" pos="Top-down" />
+          </div>
+          <div className="result-actions">
+            {mine === false ? (
+              <Link href="/quiz" className="btn btn-solid">
+                Take the test
+              </Link>
+            ) : (
+              <>
+                <button type="button" className="btn btn-solid" onClick={shareImage} disabled={sharing}>
+                  {sharing ? "Making image" : "Share image"}
+                </button>
+                <button type="button" className="btn" onClick={copyLink}>
+                  Copy link
+                </button>
+                <Link href="/quiz" className="btn">
+                  Retake
+                </Link>
+              </>
+            )}
+          </div>
+          <p className="status" role="status">
+            {status}
+          </p>
+        </div>
+        <div className="result-visual">
+          <Compass score={score} animate title={`Result: ${q.name}, AI ${score.x}, control ${score.y}`} />
+        </div>
+      </section>
+
+      {shares && total > 0 && stats?.available && (
+        <section className="everyone">
+          <div>
+            <h2>Where everyone landed</h2>
+            <p className="everyone-total">
+              {total.toLocaleString("en-US")} {total === 1 ? "result" : "results"} so far. Darker squares mean more
+              people.
+            </p>
+            <div className="shares">
+              {(["regulator", "builder", "refuser", "accelerationist", "centrist"] as QuadrantId[]).map((id) => (
+                <div className="share-row" key={id}>
+                  <span className="swatch" style={{ background: QUADRANTS[id].color }} aria-hidden />
+                  <span>{id === q.id ? <strong>{QUADRANTS[id].name}</strong> : QUADRANTS[id].name}</span>
+                  <span>{Math.round((shares[id] / total) * 100)}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="everyone-visual">
+            <Compass score={score} cells={stats.cells} labels={false} title="Map of all anonymous results" />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
