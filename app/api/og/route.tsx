@@ -7,9 +7,9 @@ import { clientId, rateLimit } from "@/lib/store";
 
 const fontsDir = join(process.cwd(), "app/fonts");
 const fonts = Promise.all([
-  readFile(join(fontsDir, "gloock-latin-400-normal.woff")),
-  readFile(join(fontsDir, "hanken-grotesk-latin-400-normal.woff")),
-  readFile(join(fontsDir, "hanken-grotesk-latin-600-normal.woff")),
+  readFile(join(fontsDir, "serif-500.woff")),
+  readFile(join(fontsDir, "sans-400.woff")),
+  readFile(join(fontsDir, "sans-600.woff")),
 ]);
 
 const PAPER = "#f7f6f2";
@@ -85,7 +85,7 @@ export async function GET(req: Request) {
   const textBlock = (
     <div style={{ display: "flex", flexDirection: "column", gap: story ? 18 : 14, maxWidth: story ? 920 : 540, flexShrink: 1 }}>
       <div style={sans(story ? 34 : 26, 600)}>My stance on AI</div>
-      <div style={{ fontFamily: "Serif", fontSize: story ? 110 : 76, lineHeight: 1, color: INK }}>{q.name}</div>
+      <div style={{ fontFamily: "Serif", fontWeight: 500, fontSize: story ? 110 : 76, lineHeight: 1, color: INK }}>{q.name}</div>
       <div style={{ ...sans(story ? 38 : 28), lineHeight: 1.25 }}>{q.tagline}</div>
       {!story && <div style={{ ...sans(24, 600), marginTop: 26 }}>{`Where do you stand? ${host}`}</div>}
     </div>
@@ -115,7 +115,7 @@ export async function GET(req: Request) {
       width,
       height,
       fonts: [
-        { name: "Serif", data: serifFont, weight: 400, style: "normal" },
+        { name: "Serif", data: serifFont, weight: 500, style: "normal" },
         { name: "Sans", data: sansFont, weight: 400, style: "normal" },
         { name: "Sans", data: sansBoldFont, weight: 600, style: "normal" },
       ],

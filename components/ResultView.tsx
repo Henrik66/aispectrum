@@ -7,6 +7,8 @@ import { MINE_KEY } from "./Quiz";
 import { GRID, QUADRANTS, describeAxis, quadrantFor, type QuadrantId, type Score } from "@/lib/scoring";
 import { BASE_PATH, api } from "@/lib/site";
 
+const ORDER: QuadrantId[] = ["regulator", "builder", "refuser", "accelerationist", "centrist"];
+
 type Stats = { available: true; total: number; cells: number[] } | { available: false };
 
 function Meter({ value, neg, pos, label }: { value: number; neg: string; pos: string; label: string }) {
@@ -176,18 +178,28 @@ export default function ResultView({ score }: { score: Score }) {
           <div>
             <h2>Where everyone landed</h2>
             <p className="everyone-total">
-              {total.toLocaleString("en-US")} {total === 1 ? "result" : "results"} so far. Darker squares mean more
-              people.
+              {total.toLocaleString("en-US")} {total === 1 ? "person has" : "people have"} taken the test.
             </p>
+            <div className="share-bar" aria-hidden>
+              {ORDER.filter((id) => shares[id] > 0).map((id) => (
+                <span key={id} style={{ flexGrow: shares[id], background: QUADRANTS[id].color }} />
+              ))}
+            </div>
             <div className="shares">
-              {(["regulator", "builder", "refuser", "accelerationist", "centrist"] as QuadrantId[]).map((id) => (
-                <div className="share-row" key={id}>
+              {ORDER.map((id) => (
+                <div className={`share-row${id === q.id ? " is-mine" : ""}`} key={id}>
                   <span className="swatch" style={{ background: QUADRANTS[id].color }} aria-hidden />
-                  <span>{id === q.id ? <strong>{QUADRANTS[id].name}</strong> : QUADRANTS[id].name}</span>
+                  <span>
+                    {QUADRANTS[id].name}
+                    {id === q.id ? " (you)" : ""}
+                  </span>
                   <span>{Math.round((shares[id] / total) * 100)}%</span>
                 </div>
               ))}
             </div>
+            <p className="everyone-key">
+              Each dot is a group of results. Bigger dots mean more people. The ringed dot is you.
+            </p>
           </div>
           <div className="everyone-visual">
             <Compass score={score} cells={stats.cells} labels={false} title="Map of all anonymous results" />

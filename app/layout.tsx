@@ -4,16 +4,17 @@ import Link from "next/link";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 import "./globals.css";
 
+// Serif: Newsreader. Sans: Albert Sans. To swap a family, replace the files in app/fonts (keep the names).
 const serif = localFont({
-  src: "./fonts/gloock-latin-400-normal.woff2",
+  src: [{ path: "./fonts/serif-500.woff2", weight: "500" }],
   variable: "--font-serif",
   display: "swap",
 });
 
 const sans = localFont({
   src: [
-    { path: "./fonts/hanken-grotesk-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/hanken-grotesk-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/sans-400.woff2", weight: "400" },
+    { path: "./fonts/sans-600.woff2", weight: "600" },
   ],
   variable: "--font-sans",
   display: "swap",

@@ -51,9 +51,9 @@ h1,
 h2,
 h3 {
   font-family: var(--serif);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 
@@ -364,7 +364,7 @@ button {
 
 .answer .key {
   font-family: var(--serif);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 28px;
   line-height: 1;
 }
@@ -504,8 +504,31 @@ button {
   font-size: 19px;
 }
 
-.shares {
+.share-bar {
   margin-top: 32px;
+  display: flex;
+  gap: 3px;
+  height: 18px;
+  max-width: 460px;
+}
+
+.share-bar span {
+  flex-basis: 0;
+  min-width: 6px;
+}
+
+.everyone-key {
+  margin-top: 28px;
+  font-size: 17px;
+  max-width: 40ch;
+}
+
+.share-row.is-mine {
+  font-weight: 600;
+}
+
+.shares {
+  margin-top: 24px;
   display: grid;
   gap: 14px;
   max-width: 460px;
@@ -524,9 +547,6 @@ button {
   height: 18px;
 }
 
-.share-row strong {
-  font-weight: 600;
-}
 
 /* Prose (privacy) */
 
