@@ -1,6 +1,6 @@
 // One place for naming and URLs, so the final name and domain are a one-line change.
 
-export const SITE_NAME = "AI Spectrum";
+export const SITE_NAME = "Stance";
 
 // Set NEXT_PUBLIC_BASE_PATH=/name to serve under verity.garden/name. Leave empty for a subdomain.
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";

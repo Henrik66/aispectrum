@@ -1,4 +1,4 @@
-# AI Spectrum
+# Stance
 
 A 30-question test that places people on two axes:
 
@@ -35,5 +35,5 @@ Without Redis env vars, dev uses an in-memory store. In production without Redis
 2. Add "Upstash for Redis" from the Vercel Marketplace and connect it to the project.
 3. Set `RATE_LIMIT_SALT` and `NEXT_PUBLIC_SITE_URL` (see `.env.example`).
 4. Domain:
-   - **Subdomain (recommended):** add `name.verity.garden` as a domain on this project.
-   - **Path:** set `NEXT_PUBLIC_BASE_PATH=/name`, then in the verity.garden project add a rewrite from `/name/:path*` to `https://<this-project>.vercel.app/name/:path*`.
+   - **Subdomain (recommended):** add `stance.verity.garden` as a domain on this project.
+   - **Path:** set `NEXT_PUBLIC_BASE_PATH=/stance`, then in the verity.garden project add a rewrite from `/stance/:path*` to `https://<this-project>.vercel.app/stance/:path*`.
