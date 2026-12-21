@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME}: where do you stand on AI?`, template: `%s | ${SITE_NAME}` },
   description:
     "A 30-question test that places you on two axes: whether AI is good or bad, and who should be in charge of it.",
+  openGraph: { siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
