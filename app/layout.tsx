@@ -35,9 +35,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <header className="site-header">
-          <Link href="/" className="wordmark">
-            {SITE_NAME}
-          </Link>
+          <div className="brand">
+            <a href="https://www.verity.garden" className="brand-smiley" aria-label="Verity home">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="48" fill="#ffd23f" />
+                <ellipse cx="35" cy="41" rx="4.6" ry="8" fill="#233b2a" />
+                <ellipse cx="65" cy="41" rx="4.6" ry="8" fill="#233b2a" />
+                <path d="M25 57 C35 78 66 78 77 55" fill="none" stroke="#233b2a" strokeWidth="5" strokeLinecap="round" />
+              </svg>
+            </a>
+            <Link href="/" className="wordmark">
+              {SITE_NAME}
+            </Link>
+          </div>
           <Link href="/privacy" className="nav-link">
             Privacy
           </Link>
